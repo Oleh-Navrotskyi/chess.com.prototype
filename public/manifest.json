@@ -1,0 +1,9 @@
+{
+  "name": "Покращений аналіз партії — Chess.com Prototype",
+  "short_name": "Chess Аналіз",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#262421",
+  "theme_color": "#262421",
+  "orientation": "portrait"
+}
