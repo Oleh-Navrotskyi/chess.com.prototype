@@ -3,6 +3,8 @@ import type { GameRecord } from '../engine/stockfishService';
 import { AppIconLogo, IconBlitz, IconBullet, IconRapid } from '../components/Icons';
 
 interface HomeScreenProps {
+  username: string;
+  userRating: number;
   unrated: boolean;
   onToggleUnrated: () => void;
   selectedMode: 'bullet' | 'blitz' | 'rapid';
@@ -16,6 +18,8 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  username,
+  userRating,
   unrated,
   onToggleUnrated,
   selectedMode,
@@ -37,11 +41,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="screen-scroll" style={{ position: 'relative' }}>
-      {/* Header with App Icon Logo from Moodboard A */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      {/* Header with App Icon Logo + User Rating Badge */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <AppIconLogo size={36} />
-          <h1 className="h1" style={{ fontSize: 20 }}>Chess.com Prototype</h1>
+          <h1 className="h1" style={{ fontSize: 19, whiteSpace: 'nowrap' }}>Chess.com Prototype</h1>
+        </div>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            padding: '4px 9px',
+            borderRadius: 999,
+            background: 'var(--color-bg-surface)',
+            border: '1px solid var(--color-border-default)',
+            flexShrink: 0,
+          }}
+          title="Ваш поточний рейтинг"
+        >
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-secondary)', maxWidth: 64, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {username}
+          </span>
+          <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-brand-accent)' }}>
+            {userRating}
+          </span>
         </div>
       </div>
 

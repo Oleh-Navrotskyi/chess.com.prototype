@@ -5,6 +5,7 @@ import { ChessPieceSvg, IconArrowLeft, IconArrowRight, IconBackArrow, IconFlag, 
 import { stockfish, toUkrainianSan, type GameRecord } from '../engine/stockfishService';
 
 interface LocalGameScreenProps {
+  userRating: number;
   unrated: boolean;
   mode: 'bullet' | 'blitz' | 'rapid';
   opponentType: 'local' | 'bot';
@@ -25,6 +26,7 @@ function fmtTime(sec: number): string {
 }
 
 export const LocalGameScreen: React.FC<LocalGameScreenProps> = ({
+  userRating,
   unrated,
   mode,
   opponentType,
@@ -355,7 +357,7 @@ export const LocalGameScreen: React.FC<LocalGameScreenProps> = ({
       >
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: turn === 'w' ? 700 : 600, color: turn === 'w' ? '#FFFFFF' : 'var(--color-text-secondary)', lineHeight: '17px' }}>
-            Білі (Ваш хід)
+            Білі ({userRating}) · {turn === 'w' ? 'Ваш хід' : 'Очікування'}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 1, height: 16, overflow: 'hidden' }}>
             {capturedByWhite.map((t, k) => (

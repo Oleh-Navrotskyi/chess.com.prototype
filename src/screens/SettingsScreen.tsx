@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 interface SettingsScreenProps {
   currentUser: string;
+  userRating: number;
   accounts: string[];
   onSwitchAccount: (name: string) => void;
   onCreateAccount: (name: string) => void;
@@ -10,6 +11,10 @@ interface SettingsScreenProps {
   maxAnalyses: number;
   onResetAnalyses: () => void;
   onExhaustAnalyses: () => void;
+  analyzeOpponentMoves: boolean;
+  onToggleAnalyzeOpponent: () => void;
+  autoSkipBestMoves: boolean;
+  onToggleAutoSkipBest: () => void;
   showArrows: boolean;
   onToggleArrows: () => void;
   showCoachmark: boolean;
@@ -22,6 +27,7 @@ interface SettingsScreenProps {
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   currentUser,
+  userRating,
   accounts,
   onSwitchAccount,
   onCreateAccount,
@@ -30,6 +36,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   maxAnalyses,
   onResetAnalyses,
   onExhaustAnalyses,
+  analyzeOpponentMoves,
+  onToggleAnalyzeOpponent,
+  autoSkipBestMoves,
+  onToggleAutoSkipBest,
   showArrows,
   onToggleArrows,
   showCoachmark,
@@ -65,7 +75,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Поточний акаунт</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{currentUser}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{currentUser}</span>
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-brand-accent)' }}>
+                {userRating}
+              </span>
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
@@ -154,6 +169,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)', marginTop: 4 }}>
         Відображення аналізу
+      </div>
+
+      <div className="toggle-row" onClick={onToggleAnalyzeOpponent}>
+        <div>
+          <div style={{ fontSize: 14, fontWeight: 500 }}>Аналізувати ходи суперника</div>
+          <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+            Вимкнено за замовчуванням — фокус на ваших ходах
+          </div>
+        </div>
+        <div className={`toggle-track ${analyzeOpponentMoves ? 'on' : ''}`}>
+          <div className="toggle-thumb" />
+        </div>
+      </div>
+
+      <div className="toggle-row" onClick={onToggleAutoSkipBest}>
+        <div>
+          <div style={{ fontSize: 14, fontWeight: 500 }}>Промотка найкращих ходів</div>
+          <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+            Автоматично переходити до неточностей та помилок
+          </div>
+        </div>
+        <div className={`toggle-track ${autoSkipBestMoves ? 'on' : ''}`}>
+          <div className="toggle-thumb" />
+        </div>
       </div>
 
       <div className="toggle-row" onClick={onToggleArrows}>

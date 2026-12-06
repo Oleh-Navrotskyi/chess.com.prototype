@@ -12,8 +12,11 @@ type Screen = 'home' | 'localGame' | 'result' | 'analysis' | 'archive' | 'settin
 type ModalKind = null | 'confirmLimit' | 'limitReached' | 'offline' | 'onlineUnavailable';
 
 interface AccountData {
+  rating: number;
   archive: GameRecord[];
   remainingAnalyses: number;
+  analyzeOpponentMoves: boolean;
+  autoSkipBestMoves: boolean;
   showArrows: boolean;
   showCoachmark: boolean;
   soundEnabled: boolean;
@@ -29,8 +32,11 @@ const STORAGE_KEY = 'chess_proto_accounts_v1';
 
 function createDefaultAccount(withSamples: boolean): AccountData {
   return {
+    rating: withSamples ? 835 : 800,
     archive: withSamples ? INITIAL_ARCHIVE : [],
     remainingAnalyses: MAX_ANALYSES,
+    analyzeOpponentMoves: false,
+    autoSkipBestMoves: true,
     showArrows: true,
     showCoachmark: true,
     soundEnabled: false,
@@ -215,7 +221,17 @@ export function App() {
   };
 
   const handleFinishLocalGame = (game: GameRecord) => {
-    handleSaveToArchive(game);
+    updateCurrentAccount((acc) => {
+      const exists = acc.archive.some((g) => g.id === game.id);
+      const nextRating = game.rated
+        ? Math.max(100, (acc.rating ?? 835) + game.ratingDelta)
+        : acc.rating ?? 835;
+      return {
+        ...acc,
+        rating: nextRating,
+        archive: exists ? acc.archive.map((g) => (g.id === game.id ? game : g)) : [game, ...acc.archive],
+      };
+    });
     setActiveGame(game);
     setShowAdBanner(true);
     setScreen('result');
@@ -230,6 +246,8 @@ export function App() {
       <div className="phone-shell">
         {screen === 'home' && (
           <HomeScreen
+            username={currentUser}
+            userRating={currentAccount.rating ?? 835}
             unrated={unrated}
             onToggleUnrated={() => setUnrated((u) => !u)}
             selectedMode={selectedMode}
@@ -248,6 +266,7 @@ export function App() {
 
         {screen === 'localGame' && (
           <LocalGameScreen
+            userRating={currentAccount.rating ?? 835}
             unrated={unrated}
             mode={selectedMode}
             opponentType={opponentType}
@@ -269,8 +288,8 @@ export function App() {
             <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span className="mono" style={{ fontSize: 13, color: 'var(--color-brand-accent)' }}>
                 {activeGame.rated
-                  ? `Рейтинг: ${827 + activeGame.ratingDelta} (${activeGame.ratingDelta >= 0 ? '+' : ''}${activeGame.ratingDelta})`
-                  : 'Без рейтингу'}
+                  ? `Рейтинг: ${currentAccount.rating ?? 835} (${activeGame.ratingDelta >= 0 ? '+' : ''}${activeGame.ratingDelta})`
+                  : `Без рейтингу (${currentAccount.rating ?? 835})`}
               </span>
               <span className="mono" style={{ fontSize: 13 }}>
                 Ходів: {activeGame.moves.length}
@@ -329,6 +348,8 @@ export function App() {
             game={activeGame}
             showArrows={currentAccount.showArrows}
             showCoachmark={currentAccount.showCoachmark}
+            analyzeOpponentMoves={currentAccount.analyzeOpponentMoves ?? false}
+            autoSkipBestMoves={currentAccount.autoSkipBestMoves ?? true}
             onDisableCoachmark={() => updateCurrentAccount((a) => ({ ...a, showCoachmark: false }))}
             onBack={() => setScreen('home')}
             onSaveToArchive={handleSaveToArchive}
@@ -349,6 +370,7 @@ export function App() {
         {screen === 'settings' && (
           <SettingsScreen
             currentUser={currentUser}
+            userRating={currentAccount.rating ?? 835}
             accounts={Object.keys(store.accounts)}
             onSwitchAccount={handleSwitchAccount}
             onCreateAccount={handleCreateAccount}
@@ -357,6 +379,14 @@ export function App() {
             maxAnalyses={MAX_ANALYSES}
             onResetAnalyses={() => updateCurrentAccount((a) => ({ ...a, remainingAnalyses: MAX_ANALYSES }))}
             onExhaustAnalyses={() => updateCurrentAccount((a) => ({ ...a, remainingAnalyses: 0 }))}
+            analyzeOpponentMoves={currentAccount.analyzeOpponentMoves ?? false}
+            onToggleAnalyzeOpponent={() =>
+              updateCurrentAccount((a) => ({ ...a, analyzeOpponentMoves: !(a.analyzeOpponentMoves ?? false) }))
+            }
+            autoSkipBestMoves={currentAccount.autoSkipBestMoves ?? true}
+            onToggleAutoSkipBest={() =>
+              updateCurrentAccount((a) => ({ ...a, autoSkipBestMoves: !(a.autoSkipBestMoves ?? true) }))
+            }
             showArrows={currentAccount.showArrows}
             onToggleArrows={() => updateCurrentAccount((a) => ({ ...a, showArrows: !a.showArrows }))}
             showCoachmark={currentAccount.showCoachmark}

@@ -27,6 +27,8 @@ interface AnalysisScreenProps {
   game: GameRecord;
   showArrows: boolean;
   showCoachmark: boolean;
+  analyzeOpponentMoves: boolean;
+  autoSkipBestMoves: boolean;
   onDisableCoachmark: () => void;
   onBack: () => void;
   onSaveToArchive: (game: GameRecord) => void;
@@ -38,6 +40,8 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
   game,
   showArrows,
   showCoachmark,
+  analyzeOpponentMoves,
+  autoSkipBestMoves,
   onDisableCoachmark,
   onBack,
   onSaveToArchive,
@@ -48,6 +52,7 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
   const [accWhite, setAccWhite] = useState<number>(game.accuracyWhite);
   const [accBlack, setAccBlack] = useState<number>(game.accuracyBlack);
   const [idx, setIdx] = useState<number>(0);
+  const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState<boolean>(true);
 
   // Interactive Retry mode
   const [retryMode, setRetryMode] = useState<boolean>(false);
@@ -96,8 +101,26 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
     };
   }, [game]);
 
-  const currentMove = analyzedMoves[idx] || null;
+  const reviewMoves = useMemo(
+    () => (analyzeOpponentMoves ? analyzedMoves : analyzedMoves.filter((m) => m.color === 'w')),
+    [analyzedMoves, analyzeOpponentMoves]
+  );
+  const safeIdx = Math.min(idx, Math.max(0, reviewMoves.length - 1));
+  const currentMove = reviewMoves[safeIdx] || null;
   const currentManualFen = manualHistory[manualHistory.length - 1] || currentMove?.fenAfter || new Chess().fen();
+
+  // Chess.com-style auto-advance through best/good moves so user focuses on mistakes
+  useEffect(() => {
+    if (subView !== 'review' || !autoSkipBestMoves || !autoAdvanceEnabled || retryMode || !currentMove) return;
+    if (safeIdx >= reviewMoves.length - 1) return;
+    const isGoodOrBest =
+      currentMove.quality === 'best' || currentMove.quality === 'good' || currentMove.quality === 'brilliant';
+    if (!isGoodOrBest) return;
+    const timer = setTimeout(() => {
+      setIdx((i) => Math.min(reviewMoves.length - 1, i + 1));
+    }, 750);
+    return () => clearTimeout(timer);
+  }, [subView, autoSkipBestMoves, autoAdvanceEnabled, retryMode, currentMove, safeIdx, reviewMoves.length]);
 
   useEffect(() => {
     if (subView !== 'manual') return;
@@ -660,7 +683,7 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
               {cardTitleText}
             </span>
             <span className="mono" style={{ fontSize: 12, color: cardTitleCol }}>
-              {idx + 1}/{analyzedMoves.length}
+              {safeIdx + 1}/{reviewMoves.length}
             </span>
           </div>
           <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: '17px' }}>
@@ -692,9 +715,10 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
         <button
           className="btn btn-secondary"
           style={{ padding: 0 }}
-          disabled={idx <= 0 && !retryMode}
+          disabled={safeIdx <= 0 && !retryMode}
           onClick={() => {
             resetRetry();
+            setAutoAdvanceEnabled(false);
             setIdx((i) => Math.max(0, i - 1));
           }}
           aria-label="Попередній хід"
@@ -745,15 +769,16 @@ export const AnalysisScreen: React.FC<AnalysisScreenProps> = ({
           style={{ fontSize: 13, padding: '10px 8px', gap: 4 }}
           onClick={() => {
             resetRetry();
-            if (idx >= analyzedMoves.length - 1) {
+            setAutoAdvanceEnabled(true);
+            if (safeIdx >= reviewMoves.length - 1) {
               setSubView('summary');
             } else {
-              setIdx((i) => i + 1);
+              setIdx((i) => Math.min(reviewMoves.length - 1, i + 1));
             }
           }}
         >
-          <span>{idx >= analyzedMoves.length - 1 ? 'Підсумок' : 'Далі'}</span>
-          {idx < analyzedMoves.length - 1 && <IconArrowRight size={18} color="#FFFFFF" />}
+          <span>{safeIdx >= reviewMoves.length - 1 ? 'Підсумок' : 'Далі'}</span>
+          {safeIdx < reviewMoves.length - 1 && <IconArrowRight size={18} color="#FFFFFF" />}
         </button>
       </div>
     </div>

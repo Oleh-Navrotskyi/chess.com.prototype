@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { ChessPieceSvg } from './Icons';
+import { ChessPieceSvg, IconLoseCrown, IconWinCrown } from './Icons';
 
 export interface BoardArrowSpec {
   from: string;
@@ -70,6 +70,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       setSelected(null);
     }
   };
+
+  const isCheckmate = chess.isCheckmate();
+  const loseKingColor = isCheckmate ? chess.turn() : null;
+  const winKingColor = loseKingColor ? (loseKingColor === 'w' ? 'b' : 'w') : null;
 
   const displayRanks = flipped ? [...RANKS].reverse() : RANKS;
   const displayFiles = flipped ? [...FILES].reverse() : FILES;
@@ -199,6 +203,21 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 {piece && (
                   <div className={lastMove?.to === sq ? 'piece-arrive' : undefined}>
                     <ChessPieceSvg type={piece.type} color={piece.color} size={38} />
+                  </div>
+                )}
+
+                {isCheckmate && piece?.type === 'k' && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 1,
+                      right: 1,
+                      zIndex: 5,
+                      pointerEvents: 'none',
+                      filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.75))',
+                    }}
+                  >
+                    {piece.color === winKingColor ? <IconWinCrown size={18} /> : <IconLoseCrown size={18} />}
                   </div>
                 )}
               </div>
