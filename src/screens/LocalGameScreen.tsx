@@ -204,7 +204,7 @@ export const LocalGameScreen: React.FC<LocalGameScreenProps> = ({
 
   useEffect(() => {
     if (isOver && winner) {
-      const t = setTimeout(() => finishWithResult(winner), 600);
+      const t = setTimeout(() => finishWithResult(winner), 3000);
       return () => clearTimeout(t);
     }
   }, [isOver, winner]);
